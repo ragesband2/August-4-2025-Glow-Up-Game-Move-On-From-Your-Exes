@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glow Up Game: Move On From Your Exes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .game-container {
+            width: 90%;
+            max-width: 800px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .game-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.7);
+        }
+        
+        .game-stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .lives {
+            color: #ff6b6b;
+        }
+        
+        .score {
+            color: #4ecdc4;
+        }
+        
+        .level {
+            color: #ffd166;
+        }
+        
+        .timer {
+            color: #a663cc;
+        }
+        
+        .game-area {
+            flex-grow: 1;
+            position: relative;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .star {
+            position: absolute;
+            font-size: 30px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.2s, opacity 0.3s;
+            z-index: 10;
+        }
+        
+        .star:hover {
+            transform: scale(1.2);
+        }
+        
+        .star.red {
+            color: #ff4757;
+            text-shadow: 0 0 10px rgba(255, 71, 87, 0.8);
+        }
+        
+        .star.blue {
+            color: #3742fa;
+            text-shadow: 0 0 10px rgba(55, 66, 250, 0.8);
+        }
+        
+        .star.yellow {
+            color: #ffd32a;
+            text-shadow: 0 0 10px rgba(255, 211, 42, 0.8);
+        }
+        
+        .star.green {
+            color: #2ed573;
+            text-shadow: 0 0 10px rgba(46, 213, 115, 0.8);
+        }
+        
+        .star.purple {
+            color: #a55eea;
+            text-shadow: 0 0 10px rgba(165, 94, 234, 0.8);
+        }
+        
+        .star.clicked {
+            animation: starClick 0.5s forwards;
+        }
+        
+        @keyframes starClick {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.5);
+            }
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+        
+        .message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px 40px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 100;
+            display: none;
+        }
+        
+        .message h2 {
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+        
+        .message button {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.3s;
+        }
+        
+        .message button:hover {
+            background: #ff5252;
+        }
+        
+        .instructions {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+        
+        .start-screen h1 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+            text-shadow: 0 0 15px rgba(255, 107, 107, 0.7);
+        }
+        
+        .start-screen p {
+            margin-bottom: 30px;
+            max-width: 600px;
+            text-align: center;
+            line-height: 1.5;
+        }
+        
+        .start-screen button {
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .start-screen button:hover {
+            background: #3dbbb3;
+            transform: scale(1.05);
+        }
+        
+        .voice-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 150;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="game-title">GLOW UP GAME: MOVE ON FROM YOUR EXES</div>
+            <div class="game-stats">
+                <div class="stat-item">
+                    <span class="stat-label">LIVES</span>
+                    <span class="stat-value lives" id="lives">3</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">SCORE</span>
+                    <span class="stat-value score" id="score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">LEVEL</span>
+                    <span class="stat-value level" id="level">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">TIME</span>
+                    <span class="stat-value timer" id="timer">30</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-area" id="gameArea">
+            <div class="instructions">Click only the RED EX stars! Avoid other colored stars!</div>
+        </div>
+        
+        <div class="message" id="message">
+            <h2 id="messageTitle">Game Over</h2>
+            <p id="messageText">You ran out of lives!</p>
+            <button id="messageButton">Play Again</button>
+        </div>
+        
+        <div class="start-screen" id="startScreen">
+            <h1>GLOW UP GAME</h1>
+            <p>Click on the RED EX stars to move on from your exes! Avoid other colored stars or you'll lose a life. Complete all 100 levels to win the game!</p>
+            <button id="startButton">START GAME</button>
+        </div>
+        
+        <button class="voice-toggle" id="voiceToggle">Voice: ON</button>
+    </div>
+
+    <script>
+        // Game variables
+        let lives = 3;
+        let score = 0;
+        let level = 1;
+        let timeLeft = 30;
+        let gameActive = false;
+        let timerInterval;
+        let starSpawnInterval;
+        let stars = [];
+        let voiceEnabled = true;
+        
+        // DOM elements
+        const gameArea = document.getElementById('gameArea');
+        const livesDisplay = document.getElementById('lives');
+        const scoreDisplay = document.getElementById('score');
+        const levelDisplay = document.getElementById('level');
+        const timerDisplay = document.getElementById('timer');
+        const message = document.getElementById('message');
+        const messageTitle = document.getElementById('messageTitle');
+        const messageText = document.getElementById('messageText');
+        const messageButton = document.getElementById('messageButton');
+        const startScreen = document.getElementById('startScreen');
+        const startButton = document.getElementById('startButton');
+        const voiceToggle = document.getElementById('voiceToggle');
+        
+        // Sound effects
+        const sounds = {
+            click: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAA'),
+            wrong: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAA'),
+            levelUp: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAA'),
+            gameOver: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAA')
+        };
+        
+        // Create a simple beep sound using Web Audio API
+        function playSound(frequency, duration) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = frequency;
+                gainNode.gain.value = 0.2;
+                
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + duration * 0.001);
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+        
+        // Voice feedback
+        function speak(text) {
+            if (!voiceEnabled) return;
+            
+            try {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.2;
+                utterance.pitch = 1;
+                utterance.volume = 0.8;
+                speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.log('Speech synthesis not supported');
+            }
+        }
+        
+        // Create particles effect
+        function createParticles(x, y, color) {
+            for (let i = 0; i < 10; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.backgroundColor = color;
+                
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 3 + 1;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+                
+                gameArea.appendChild(particle);
+                
+                let posX = x;
+                let posY = y;
+                let opacity = 1;
+                
+                const moveParticle = () => {
+                    posX += vx;
+                    posY += vy;
+                    opacity -= 0.02;
+                    
+                    particle.style.left = posX + 'px';
+                    particle.style.top = posY + 'px';
+                    particle.style.opacity = opacity;
+                    
+                    if (opacity > 0) {
+                        requestAnimationFrame(moveParticle);
+                    } else {
+                        gameArea.removeChild(particle);
+                    }
+                };
+                
+                requestAnimationFrame(moveParticle);
+            }
+        }
+        
+        // Create a star
+        function createStar() {
+            if (!gameActive) return;
+            
+            const star = document.createElement('div');
+            star.className = 'star';
+            
+            // Determine star type (red ex or other colors)
+            const isRedEx = Math.random() < 0.3; // 30% chance for red ex
+            
+            if (isRedEx) {
+                star.classList.add('red');
+                star.innerHTML = '★'; // Red ex star
+            } else {
+                const colors = ['blue', 'yellow', 'green', 'purple'];
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                star.classList.add(randomColor);
+                star.innerHTML = '★'; // Regular star
+            }
+            
+            // Random position
+            const maxX = gameArea.clientWidth - 30;
+            const maxY = gameArea.clientHeight - 30;
+            star.style.left = Math.random() * maxX + 'px';
+            star.style.top = Math.random() * maxY + 'px';
+            
+            // Add click event
+            star.addEventListener('click', () => {
+                if (!gameActive) return;
+                
+                star.classList.add('clicked');
+                
+                if (star.classList.contains('red')) {
+                    // Correct click
+                    score += 10;
+                    scoreDisplay.textContent = score;
+                    playSound(523.25, 200); // C5 note
+                    createParticles(
+                        parseInt(star.style.left) + 15,
+                        parseInt(star.style.top) + 15,
+                        '#ff4757'
+                    );
+                    
+                    // Random voice feedback
+                    const feedbacks = [
+                        "Good job! Move on!",
+                        "That's the spirit!",
+                        "You're glowing up!",
+                        "Forget the past!",
+                        "Level up your life!"
+                    ];
+                    speak(feedbacks[Math.floor(Math.random() * feedbacks.length)]);
+                } else {
+                    // Wrong click
+                    lives--;
+                    livesDisplay.textContent = lives;
+                    playSound(220, 300); // A3 note (lower)
+                    createParticles(
+                        parseInt(star.style.left) + 15,
+                        parseInt(star.style.top) + 15,
+                        '#3742fa'
+                    );
+                    
+                    // Random voice feedback
+                    const wrongFeedbacks = [
+                        "Wrong star! Focus!",
+                        "That's not your ex!",
+                        "Pay attention!",
+                        "Don't lose your cool!",
+                        "Stay focused!"
+                    ];
+                    speak(wrongFeedbacks[Math.floor(Math.random() * wrongFeedbacks.length)]);
+                    
+                    if (lives <= 0) {
+                        endGame(false);
+                    }
+                }
+                
+                // Remove star after animation
+                setTimeout(() => {
+                    if (gameArea.contains(star)) {
+                        gameArea.removeChild(star);
+                    }
+                }, 500);
+            });
+            
+            gameArea.appendChild(star);
+            stars.push(star);
+            
+            // Remove star after some time if not clicked
+            setTimeout(() => {
+                if (gameArea.contains(star) && !star.classList.contains('clicked')) {
+                    gameArea.removeChild(star);
+                    const index = stars.indexOf(star);
+                    if (index > -1) {
+                        stars.splice(index, 1);
+                    }
+                    
+                    // If it was a red ex that wasn't clicked, lose a life
+                    if (star.classList.contains('red')) {
+                        lives--;
+                        livesDisplay.textContent = lives;
+                        speak("You missed an ex! Move on faster!");
+                        
+                        if (lives <= 0) {
+                            endGame(false);
+                        }
+                    }
+                }
+            }, 3000); // Star disappears after 3 seconds
+        }
+        
+        // Start the game
+        function startGame() {
+            startScreen.style.display = 'none';
+            gameActive = true;
+            lives = 3;
+            score = 0;
+            level = 1;
+            timeLeft = 30;
+            
+            livesDisplay.textContent = lives;
+            scoreDisplay.textContent = score;
+            levelDisplay.textContent = level;
+            timerDisplay.textContent = timeLeft;
+            
+            speak("Welcome to Glow Up Game! Click only the red ex stars! Avoid other colors!");
+            
+            // Start timer
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    if (level < 100) {
+                        nextLevel();
+                    } else {
+                        endGame(true);
+                    }
+                }
+            }, 1000);
+            
+            // Start spawning stars
+            spawnStars();
+        }
+        
+        // Spawn stars based on level
+        function spawnStars() {
+            if (!gameActive) return;
+            
+            // Spawn rate based on level (faster as level increases)
+            const spawnRate = Math.max(300, 1000 - (level * 7));
+            
+            createStar();
+            
+            starSpawnInterval = setTimeout(() => {
+                spawnStars();
+            }, spawnRate);
+        }
+        
+        // Next level
+        function nextLevel() {
+            level++;
+            levelDisplay.textContent = level;
+            timeLeft = Math.max(15, 30 - Math.floor(level / 5)); // Less time as levels progress
+            timerDisplay.textContent = timeLeft;
+            
+            playSound(659.25, 300); // E5 note
+            
+            // Clear all stars
+            stars.forEach(star => {
+                if (gameArea.contains(star)) {
+                    gameArea.removeChild(star);
+                }
+            });
+            stars = [];
+            
+            speak(`Level ${level}! Move on faster!`);
+            
+            // Show level message briefly
+            messageTitle.textContent = `Level ${level}`;
+            messageText.textContent = `Get ready for more exes!`;
+            message.style.display = 'block';
+            
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 1500);
+        }
+        
+        // End game
+        function endGame(won) {
+            gameActive = false;
+            clearInterval(timerInterval);
+            clearTimeout(starSpawnInterval);
+            
+            if (won) {
+                messageTitle.textContent = "Congratulations!";
+                messageText.textContent = `You've moved on from all your exes! Final score: ${score}`;
+                playSound(783.99, 500); // G5 note
+                speak("Congratulations! You've completed all levels and moved on from your exes!");
+            } else {
+                messageTitle.textContent = "Game Over";
+                messageText.textContent = `You couldn't move on fast enough! Final score: ${score}`;
+                playSound(146.83, 500); // D3 note (lower)
+                speak("Game over! You need to move on faster from your exes!");
+            }
+            
+            message.style.display = 'block';
+        }
+        
+        // Reset game
+        function resetGame() {
+            // Clear all stars
+            stars.forEach(star => {
+                if (gameArea.contains(star)) {
+                    gameArea.removeChild(star);
+                }
+            });
+            stars = [];
+            
+            message.style.display = 'none';
+            startGame();
+        }
+        
+        // Event listeners
+        startButton.addEventListener('click', startGame);
+        messageButton.addEventListener('click', resetGame);
+        
+        voiceToggle.addEventListener('click', () => {
+            voiceEnabled = !voiceEnabled;
+            voiceToggle.textContent = `Voice: ${voiceEnabled ? 'ON' : 'OFF'}`;
+            speak(voiceEnabled ? "Voice enabled" : "Voice disabled");
+        });
+    </script>
+</body>
+</html>
